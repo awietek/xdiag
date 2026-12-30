@@ -188,7 +188,7 @@ The symmetry group and the irreducible representations are then easily read in u
 	--8<-- "examples/user_guide/main.cpp:usage_guide_sym6"
 	```
 
-Notice that the [read_representation](../documentation/io/read_representation.md) function is not just handed the name of the representation but also the tag that defines the permutation symmetry group, as the representation needs to know which group it is representing. 
+Notice that the [read_representation](../documentation/io/read_representation.md) function is not just handed the name of the representation but also the tag that defines the permutation symmetry group, as the representation needs to know which group it is representing. For a complete walkthrough showing how to generate these TOML files—including 2D simulation tori, point groups, little groups (`allowed_symmetries`), and verification against full exact diagonalization—see the [Symmetry TOML generation](../examples/symmetry_toml_generation.md) example.
 
 ## Symmetrized operators
 

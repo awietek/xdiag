@@ -34,6 +34,15 @@ The executables are then available in the directory `build/examples`. Most examp
     [source](examples/spinhalf_chain_gs_corr_symmetries.md) :simple-cplusplus: :simple-julia: 
 
 
+-  :material-file-document:{ .lg .middle } __Symmetry TOML generation__
+
+    ---
+
+    Generates and verifies space-group symmetry TOML files (1D chain, 2D square, and 2D triangular clusters) including little groups and `allowed_symmetries`.
+
+    [source](examples/symmetry_toml_generation.md) :simple-cplusplus:
+
+
 
 -  :material-file-document:{ .lg .middle } __Entanglement entropy ground state__
 
