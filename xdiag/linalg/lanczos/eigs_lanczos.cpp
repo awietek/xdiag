@@ -4,6 +4,8 @@
 
 #include "eigs_lanczos.hpp"
 
+#include <algorithm>
+
 #include <xdiag/algebra/ishermitian.hpp>
 #include <xdiag/kernels/apply.hpp>
 #include <xdiag/kernels/sparse/apply.hpp>
@@ -84,24 +86,44 @@ static EigsLanczosResult eigs_lanczos(op_t const &ops, State const &state0,
   auto r = eigvals_lanczos_inplace(ops, state1, neigvals, precision,
                                    max_iterations, deflation_tol);
 
+  if (r.niterations == 0) {
+    Log.warn("Warning: Lanczos performed 0 iterations in eigs_lanczos");
+    return {r.alphas, r.betas, r.eigenvalues, State(), r.niterations,
+            r.criterion};
+  }
+
   // Perform second run to compute the eigenvectors. The tridiagonal T-matrix
   // is reconstructed from the recurrence coefficients.
   Tmatrix tmatrix(arma::conv_to<std::vector<double>>::from(r.alphas),
                   arma::conv_to<std::vector<double>>::from(r.betas));
   auto [reigs, revecs] = tmatrix.eigen();
 
+  // Lanczos may stop after fewer than neigvals iterations (e.g. deflation in an
+  // invariant Krylov subspace or max_iterations < neigvals), in which case only
+  // revecs.n_cols Ritz vectors exist.
+  int64_t n_eigs =
+      std::min<int64_t>(neigvals, static_cast<int64_t>(revecs.n_cols));
+  if (n_eigs < neigvals) {
+    Log.warn("Warning: requested {} eigenvalues in eigs_lanczos, but Lanczos "
+             "stopped after {} iterations (criterion: {}); returning {} "
+             "eigenvector(s)",
+             neigvals, r.niterations, r.criterion, n_eigs);
+  }
+
   // Second run: no convergence is checked, just a fixed number of iterations
   auto const &block = state0.block();
-  State eigenvectors(block, isreal(ops), neigvals);
+  bool real = isreal(ops) && isreal(block) && isreal(state0);
+  State eigenvectors(block, real, n_eigs);
   state1 = state0;
 
-  if (isreal(ops) && isreal(block) && isreal(state1)) { // Real Lanczos
+  if (real) { // Real Lanczos
     arma::vec v0 = state1.vector(0, false);
-    run_eigs_lanczos(ops, block, v0, revecs, neigvals, r.niterations,
+    run_eigs_lanczos(ops, block, v0, revecs, n_eigs, r.niterations,
                      deflation_tol, eigenvectors);
   } else { // Complex Lanczos
+    state1.make_complex();
     arma::cx_vec v0 = state1.vectorC(0, false);
-    run_eigs_lanczos(ops, block, v0, revecs, neigvals, r.niterations,
+    run_eigs_lanczos(ops, block, v0, revecs, n_eigs, r.niterations,
                      deflation_tol, eigenvectors);
   }
 
