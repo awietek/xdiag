@@ -3,6 +3,7 @@ set(XDIAG_EXAMPLES
   hello_world
   spinhalf_chain_e0
   spinhalf_chain_gs_corr_symmetries
+  symmetry_toml_generation
   spinhalf_chain_structure_factor
   spinhalf_chain_level_statistics
   spinhalf_chain_domain_wall_dynamics
